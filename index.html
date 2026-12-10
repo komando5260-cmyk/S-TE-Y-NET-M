@@ -404,7 +404,6 @@
       document.getElementById('kpiRate').textContent = '%' + Math.round(((75 - debtors) / 75) * 100);
       document.getElementById('kpiIssues').textContent = state.issues.filter(i => i.status === 'Açık').length;
 
-      // Building Matrix (Floor 15 down to 1)
       const matrix = document.getElementById('buildingMatrix');
       matrix.innerHTML = '';
       for (let f = 15; f >= 1; f--) {
@@ -430,7 +429,6 @@
         matrix.appendChild(row);
       }
 
-      // Apartments Table
       const tbody = document.getElementById('aptTableBody');
       tbody.innerHTML = state.apartments
         .filter(a => !q || String(a.no).includes(q) || a.name.toLowerCase().includes(q) || a.plate.toLowerCase().includes(q))
@@ -441,7 +439,6 @@
           <td><button class="btn" onclick="openDrawer(${a.no})">Düzenle / Tahsilat</button></td>
         </tr>`).join('');
 
-      // Ledger Table
       document.getElementById('ledgerBody').innerHTML = state.transactions.slice().reverse().map(t => `<tr>
         <td>${t.date}</td>
         <td><span class="badge ${t.type === 'income' ? 'badge-ok' : 'badge-err'}">${t.type === 'income' ? 'Gelir' : 'Gider'}</span></td>
@@ -449,7 +446,6 @@
         <td><strong>${t.type === 'income' ? '+' : '-'}${Number(t.amount).toLocaleString('tr-TR')} ₺</strong></td>
       </tr>`).join('');
 
-      // Issues Table
       document.getElementById('issueBody').innerHTML = state.issues.slice().reverse().map((iss, idx) => `<tr>
         <td>${iss.date}</td><td><strong>${iss.title}</strong></td><td>${iss.note}</td>
         <td><span class="badge ${iss.status === 'Açık' ? 'badge-warn' : 'badge-ok'}">${iss.status}</span></td>
@@ -543,7 +539,6 @@
       saveState();
     }
 
-    /* BANK MATCHING ENGINE */
     function loadSampleBank() {
       document.getElementById('bankRawText').value = [
         '10.12.2026 | MEHMET KAYA - DAIRE 4 ARALIK AIDATI | 750.00',
