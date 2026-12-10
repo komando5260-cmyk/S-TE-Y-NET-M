@@ -24,6 +24,15 @@ jobs:
 
       - name: Prepare Web & Capacitor Files
         run: |
+          LATEST_ZIP=$(ls -t sari-life*.zip 2>/dev/null | head -n 1)
+          if [ -n "$LATEST_ZIP" ]; then
+            echo "Acilan paket: $LATEST_ZIP"
+            unzip -o "$LATEST_ZIP" -d _pkg
+            mkdir -p www
+            if [ -f _pkg/www/index.html ]; then cp _pkg/www/index.html www/index.html; fi
+            if [ -f _pkg/index.html ]; then cp _pkg/index.html index.html; fi
+            rm -rf _pkg
+          fi
           if [ ! -f www/index.html ]; then
             mkdir -p www
             if [ -f index.html ]; then
