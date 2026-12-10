@@ -48,21 +48,8 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          SRC_ICON=$(find . -maxdepth 2 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) ! -path "./android/*" ! -path "./node_modules/*" | head -n 1)
-          if [ -n "$SRC_ICON" ]; then
-            echo "Uygulanan ikon: $SRC_ICON"
-            rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-              dir="android/app/src/main/res/mipmap-${spec%%:*}"
-              size="${spec##*:}"
-              mkdir -p "$dir"
-              convert "$SRC_ICON" -resize "${size}x${size}!" "$dir/ic_launcher.png"
-              cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-            done
-          else
-            echo "UYARI: Depo ana dizininde ikon dosyasi bulunamadi!"
-            exit 1
-          fi
+          python3 -m pip install --quiet pillow
+          python3 -c "import glob,os,shutil; from PIL import Image; files=[f for f in glob.glob('*') if f.lower().endswith(('.png','.jpg','.jpeg'))]; assert files, 'Ikon bulunamadi'; src=files[0]; print('Ikon:', src); shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True); img=Image.open(src).convert('RGBA'); [os.makedirs(f'android/app/src/main/res/mipmap-{n}', exist_ok=True) or img.resize((s,s),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png','PNG') or shutil.copy(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png', f'android/app/src/main/res/mipmap-{n}/ic_launcher_round.png') for n,s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
