@@ -41,12 +41,18 @@ jobs:
             npm install
           fi
           if [ ! -f capacitor.config.json ]; then
-            npx cap init "Site Yonetim" "com.siteyonetim.portal75" --web-dir www
+            npx cap init "Sarı Life" "com.sarilife.siteyonetim" --web-dir www
           fi
 
-      - name: Add Android & Build APK
+      - name: Add Android, Apply Icon & Build APK
         run: |
           npx cap add android
+          if [ -f icon.png ] || [ -f icon.jpg ]; then
+            SRC_ICON=$(ls icon.png icon.jpg 2>/dev/null | head -n 1)
+            mkdir -p assets
+            cp "$SRC_ICON" assets/icon-only.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b1120'
+          fi
           npx cap sync android
           cd android
           chmod +x gradlew
