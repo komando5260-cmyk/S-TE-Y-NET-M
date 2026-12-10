@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>Site Yönetim Portalı | 1 Blok • 15 Kat • 75 Daire</title>
+<style>
+:root {
+--bg: #f1f5f9;
+--surface: #ffffff;
+--sidebar: #0f172a;
+--sidebar-hover: #1e293b;
+--primary: #2563eb;
+--primary-dark: #1d4ed8;
+--text: #0f172a;
+--muted: #64748b;
+--border: #e2e8f0;
+--success: #16a34a;
+--success-bg: #dcfce7;
+--danger: #dc2626;
+--danger-bg: #fee2e2;
+--warning: #d97706;
+--warning-bg: #fef3c7;
+--safe-top: env(safe-area-inset-top, 0px);
+--safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+​/* Sidebar */
+.sidebar { width: 260px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform .25s ease; padding-top: var(--safe-top); }
+.brand { padding: 22px 20px; border-bottom: 1px solid #1e293b; }
+.brand h1 { font-size: 18px; font-weight: 700; letter-spacing: .3px; }
+.brand span { font-size: 12px; color: #94a3b8; display: block; margin-top: 4px; }
+.nav { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.nav button { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: .15s; }
+.nav button:hover, .nav button.active { background: var(--primary); color: #fff; }
+.sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8; }
+​/* Main */
+.main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-width: 0; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30; }
+.menu-toggle { display: none; background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+.search-box { flex: 1; max-width: 420px; }
+.search-box input { width: 100%; padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; outline: none; }
+.search-box input:focus { border-color: var(--primary); }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+​.btn { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+.btn:hover { background: #f8fafc; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+​.content { padding: 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+​/* KPI Cards */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+​/* Card & Building Matrix */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.card-title { font-size: 16px; font-weight: 700; }
+​.building-grid { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
+.floor-row { display: grid; grid-template-columns: 90px repeat(5, minmax(150px, 1fr)); gap: 8px; align-items: stretch; }
+.floor-badge { background: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 8px; }
+.apt-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: .15s; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+.apt-box:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); border-color: var(--primary); }
+.apt-box.paid { border-left: 4px solid var(--success); background: #f0fdf4; }
+.apt-box.debt { border-left: 4px solid var(--danger); background: #fef2f2; }
+.apt-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+.apt-name { font-size: 12px; color: #334155; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apt-bal { font-size: 12px; font-weight: 700; }
+​/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; font-weight: 700; color: #475569; }
+.badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge-ok { background: var(--success-bg); color: var(--success); }
+.badge-err { background: var(--danger-bg); color: var(--danger); }
+.badge-warn { background: var(--warning-bg); color: var(--warning); }
+​/* Drawer / Modal */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; justify-content: flex-end; z-index: 50; }
+.drawer-backdrop.open { display: flex; }
+.drawer { width: 100%; max-width: 460px; background: #fff; height: 100%; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #475569; }
+.form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+​.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+​@media (max-width: 900px) {
+.sidebar { transform: translateX(-100%); }
+.sidebar.open { transform: translateX(0); }
+.main { margin-left: 0; }
+.menu-toggle { display: inline-block; }
+}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<h1>🏢 Site Yönetim Portalı</h1>
+<span>Tek Blok • 15 Kat • 75 Daire</span>
+</div>
+<nav class="nav">
+<button class="active" onclick="nav('dashboard', this)">📊 Genel Bakış & Bina Kesiti</button>
+<button onclick="nav('apartments', this)">🏠 Daire & Sakin Listesi (75)</button>
+<button onclick="nav('bank', this)">🏦 Banka Ekstresi Eşleştirme</button>
+<button onclick="nav('ledger', this)">💰 Kasa (Gelir & Gider)</button>
+<button onclick="nav('maintenance', this)">🔧 Arıza & Bakım Takibi</button>
+<button onclick="nav('backup', this)">💾 Yedekleme & APK Ayarları</button>
+</nav>
+<div class="sidebar-footer">
+GitHub Pages & Android APK Uyumlu<br>Yerel Otomatik Kayıt Aktif
+</div>
+</aside>
+​<div class="main">
+<header class="topbar">
+<div style="display:flex; align-items:center; gap:10px; flex:1;">
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="search-box">
+<input type="text" id="globalSearch" placeholder="Daire no, sakin adı veya plaka ara..." oninput="renderAll()" />
+</div>
+</div>
+<div class="top-actions">
+<button class="btn btn-primary" onclick="bulkDuesPrompt()">+ Toplu Aidat Yansıt</button>
+<button class="btn" onclick="exportBackup()">⬇ Yedek Al</button>
+</div>
+</header>
+​<main class="content">
+<!-- DASHBOARD -->
+<section id="sec-dashboard" class="section active">
+<div class="kpi-grid">
+<div class="kpi"><div class="kpi-label">Net Kasa Bakiyesi</div><div class="kpi-val" id="kpiCash">0 ₺</div><div class="kpi-sub">Toplam Gelir - Gider</div></div>
+<div class="kpi"><div class="kpi-label">Toplam Alacak (Aidat)</div><div class="kpi-val" style="color:var(--danger)" id="kpiDebt">0 ₺</div><div class="kpi-sub" id="kpiDebtorCount">0 borçlu daire</div></div>
+<div class="kpi"><div class="kpi-label">Tahsilat Oranı</div><div class="kpi-val" style="color:var(--success)" id="kpiRate">%0</div><div class="kpi-sub">Borcu olmayan daire oranı</div></div>
+<div class="kpi"><div class="kpi-label">Açık Arıza Kaydı</div><div class="kpi-val" style="color:var(--warning)" id="kpiIssues">0</div><div class="kpi-sub">Asansör / Hidrofor / Tesisat</div></div>
+</div>
+​<div class="card">
+<div class="card-header">
+<div>
+<div class="card-title">Bina Cephe Kesiti (15. Kattan 1. Kata • Her Katta 5 Daire)</div>
+<div style="font-size:12px; color:var(--muted);">İşlem yapmak veya tahsilat girmek için daire kutusuna tıklayın.</div>
+</div>
+<div style="display:flex; gap:10px; font-size:12px;">
+<span class="badge badge-ok">● Borcu Yok</span>
+<span class="badge badge-err">● Aidat Borcu Var</span>
+</div>
+</div>
+<div class="building-grid" id="buildingMatrix"></div>
+</div>
+</section>
+​<!-- APARTMENTS -->
+<section id="sec-apartments" class="section">
+<div class="card">
+<div class="card-header">
+<div class="card-title">75 Daire Tam Liste</div>
+<button class="btn" onclick="exportCSV()">📊 Excel (CSV) İndir</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Daire</th><th>Kat</th><th>Durum</th><th>Sakin / Ev Sahibi</th><th>Telefon</th><th>Plaka</th><th>Bakiye (Borç)</th><th>İşlem</th></tr>
+</thead>
+<tbody id="aptTableBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+​<!-- BANK MATCHING -->
+<section id="sec-bank" class="section">
+<div class="card">
+<div class="card-header">
+<div>
+<div class="card-title">🏦 Banka Ekstresi Akıllı Eşleştirme Motoru</div>
+<div style="font-size:12px; color:var(--muted);">Bankadan indirdiğiniz CSV/TXT ekstresini yükleyin veya internet şubesinden kopyaladığınız satırları yapıştırın.</div>
+</div>
+<button class="btn" onclick="loadSampleBank()">🧪 Örnek Ekstre Yükle</button>
+</div>
+<div class="grid-2" style="margin-bottom:14px;">
+<div class="form-group">
+<label>Ekstre Dosyası Seç (.csv, .txt)</label>
+<input type="file" id="bankFile" accept=".csv,.txt" onchange="handleBankFile(event)" />
+</div>
+<div class="form-group">
+<label>Varsayılan Aidat Tutarı (₺)</label>
+<input type="number" id="defaultDues" value="750" />
+</div>
+</div>
+<div class="form-group" style="margin-bottom:12px;">
+<label>Veya Banka Hareket Metnini Buraya Yapıştırın (Tarih | Gönderen / Açıklama | Tutar)</label>
+<textarea id="bankRawText" rows="5" placeholder="Örn: 10.12.2026 | AHMET YILMAZ - DAIRE 14 AIDAT | 750.00"></textarea>
+</div>
+<div style="display:flex; gap:10px;">
+<button class="btn btn-primary" onclick="parseBankText()">🔍 Satırları Analiz Et ve Eşleştir</button>
+<button class="btn btn-success" onclick="applyMatchedBank()">✅ Eşleşen Tüm Ödemeleri Kasaya İşle</button>
+</div>
+</div>
+​<div class="card">
+<div class="card-title" style="margin-bottom:12px;">Eşleştirme Önizleme Tablosu</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tarih</th><th>Banka Açıklaması</th><th>Tutar</th><th>Eşleşen Daire</th><th>Güven</th></tr>
+</thead>
+<tbody id="bankMatchBody">
+<tr><td colspan="5" style="color:var(--muted); text-align:center;">Henüz ekstre analiz edilmedi.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+​<!-- LEDGER -->
+<section id="sec-ledger" class="section">
+<div class="card">
+<div class="card-header"><div class="card-title">💰 Gelir & Gider Kasa Hareketi Ekle</div></div>
+<div class="grid-2" style="margin-bottom:12px;">
+<div class="form-group">
+<label>İşlem Türü</label>
+<select id="txType"><option value="income">Gelir (+)</option><option value="expense">Gider (-)</option></select>
+</div>
+<div class="form-group">
+<label>Kategori</label>
+<select id="txCat">
+<option>Aidat Tahsilatı</option><option>Ortak Elektrik</option><option>Asansör Bakım</option>
+<option>Hidrofor / Su</option><option>Temizlik & Personel</option><option>Demirbaş / Tadilat</option>
+</select>
+</div>
+<div class="form-group"><label>Açıklama</label><input type="text" id="txDesc" placeholder="Örn: Aralık ayı asansör periyodik bakım" /></div>
+<div class="form-group"><label>Tutar (₺)</label><input type="number" id="txAmount" placeholder="0" /></div>
+</div>
+<button class="btn btn-primary" onclick="addTransaction()">Kaydet</button>
+</div>
+<div class="card">
+<div class="card-title" style="margin-bottom:12px;">Kasa Defteri</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th></tr></thead>
+<tbody id="ledgerBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+​<!-- MAINTENANCE -->
+<section id="sec-maintenance" class="section">
+<div class="card">
+<div class="card-header"><div class="card-title">🔧 Yeni Arıza / Bakım Kaydı</div></div>
+<div class="grid-2" style="margin-bottom:12px;">
+<div class="form-group"><label>Sistem / Birim</label><input type="text" id="issTitle" placeholder="Örn: Asansör 1, Hidrofor, Diafon" /></div>
+<div class="form-group"><label>Not / Detay</label><input type="text" id="issNote" placeholder="Arıza açıklaması..." /></div>
+</div>
+<button class="btn btn-primary" onclick="addIssue()">Arıza Kaydı Aç</button>
+</div>
+<div class="card">
+<div class="card-title" style="margin-bottom:12px;">Arıza Listesi</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tarih</th><th>Birim</th><th>Açıklama</th><th>Durum</th><th>İşlem</th></tr></thead>
+<tbody id="issueBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+​<!-- BACKUP -->
+<section id="sec-backup" class="section">
+<div class="card">
+<div class="card-title" style="margin-bottom:10px;">💾 Yedekleme & APK Veri Aktarımı</div>
+<p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Verileriniz cihazınızda güvenle saklanır. Telefon değiştirdiğinizde veya bilgisayar ile APK arasında veri taşırken JSON yedeğini kullanabilirsiniz.</p>
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+<button class="btn btn-primary" onclick="exportBackup()">⬇ JSON Yedeği İndir / Paylaş</button>
+<button class="btn" onclick="copyBackupText()">📋 Yedek Kodunu Panoya Kopyala</button>
+<button class="btn btn-danger" onclick="resetSystem()">⚠ Sistemi Sıfırla (75 Daire)</button>
+</div>
+<div class="form-group">
+<label>JSON Yedeğinden Geri Yükle (Dosya Seç)</label>
+<input type="file" accept=".json" onchange="importBackup(event)" />
+</div>
+</div>
+</section>
+</main>
+</div>
+​<!-- APARTMENT DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer(event)">
+<div class="drawer" onclick="event.stopPropagation()">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<h2 id="drwTitle" style="font-size:18px;">Daire Detayı</h2>
+<button class="btn" onclick="closeDrawer()">✕</button>
+</div>
+<div class="form-group"><label>Sakin / Ev Sahibi Adı Soyadı</label><input type="text" id="drwName" /></div>
+<div class="grid-2">
+<div class="form-group"><label>Durum</label><select id="drwStatus"><option>Ev Sahibi</option><option>Kiracı</option><option>Boş</option></select></div>
+<div class="form-group"><label>Telefon</label><input type="tel" id="drwPhone" placeholder="05XX..." /></div>
+</div>
+<div class="grid-2">
+<div class="form-group"><label>Araç Plakası</label><input type="text" id="drwPlate" placeholder="34 ABC 123" /></div>
+<div class="form-group"><label>Güncel Borç Bakiyesi (₺)</label><input type="number" id="drwDebt" /></div>
+</div>
+<button class="btn btn-primary" onclick="saveApt()">Bilgileri Güncelle</button>
+<hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
+<div class="card-title">Hızlı Tahsilat Al</div>
+<div class="grid-2">
+<div class="form-group"><label>Tahsilat Tutarı (₺)</label><input type="number" id="payAmount" /></div>
+<div class="form-group"><label>Açıklama</label><input type="text" id="payNote" value="Aidat Ödemesi" /></div>
+</div>
+<div style="display:flex; gap:8px;">
+<button class="btn btn-success" style="flex:1;" onclick="collectPayment()">💰 Tahsilat İşle</button>
+<button class="btn" onclick="shareWhatsApp()">📲 WhatsApp Hatırlat</button>
+</div>
+</div>
+</div>
+​<script>
+const STORAGE_KEY = 'site_yonetim_75_v1';
+let state = { apartments: [], transactions: [], issues: [], settings: { siteName: 'Site Yönetimi', iban: 'TR00 0000 0000 0000 0000 0000 00' } };
+let activeAptNo = null;
+let parsedBankRows = [];
+​function safeGet(key) {
+try { return localStorage.getItem(key); } catch(e) { return null; }
+}
+function safeSet(key, val) {
+try { localStorage.setItem(key, val); } catch(e) {}
+}
+function safeRemove(key) {
+try { localStorage.removeItem(key); } catch(e) {}
+}
+​function init() {
+const saved = safeGet(STORAGE_KEY);
+if (saved) {
+try { state = JSON.parse(saved); } catch(e) {}
+}
+if (!state.apartments || state.apartments.length !== 75) {
+state.apartments = [];
+for (let i = 1; i <= 75; i++) {
+const floor = Math.ceil(i / 5);
+state.apartments.push({
+no: i, floor: floor, name: Daire ${i} Sakini, status: 'Ev Sahibi',
+phone: '', plate: '', debt: 0
+});
+}
+saveState();
+}
+renderAll();
+}
+​function saveState() {
+safeSet(STORAGE_KEY, JSON.stringify(state));
+renderAll();
+}
+​function nav(sec, btn) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.getElementById('sec-' + sec).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+document.getElementById('sidebar').classList.remove('open');
+history.pushState({ sec }, '');
+}
+​function toggleSidebar() {
+document.getElementById('sidebar').classList.toggle('open');
+}
+​window.addEventListener('popstate', () => {
+const drw = document.getElementById('drawerBackdrop');
+if (drw.classList.contains('open')) drw.classList.remove('open');
+});
+​function renderAll() {
+const q = (document.getElementById('globalSearch').value || '').toLowerCase().trim();
+let totalDebt = 0, debtors = 0;
+state.apartments.forEach(a => { if (a.debt > 0) { totalDebt += Number(a.debt); debtors++; } });
+​let income = 0, expense = 0;
+state.transactions.forEach(t => { if (t.type === 'income') income += Number(t.amount); else expense += Number(t.amount); });
+​document.getElementById('kpiCash').textContent = (income - expense).toLocaleString('tr-TR') + ' ₺';
+document.getElementById('kpiDebt').textContent = totalDebt.toLocaleString('tr-TR') + ' ₺';
+document.getElementById('kpiDebtorCount').textContent = ${debtors} borçlu daire;
+document.getElementById('kpiRate').textContent = '%' + Math.round(((75 - debtors) / 75) * 100);
+document.getElementById('kpiIssues').textContent = state.issues.filter(i => i.status === 'Açık').length;
+​// Building Matrix (Floor 15 down to 1)
+const matrix = document.getElementById('buildingMatrix');
+matrix.innerHTML = '';
+for (let f = 15; f >= 1; f--) {
+const row = document.createElement('div');
+row.className = 'floor-row';
+row.innerHTML = &lt;div class=&quot;floor-badge&quot;&gt;${f}. KAT&lt;/div&gt;;
+for (let pos = 1; pos <= 5; pos++) {
+const no = (f - 1) * 5 + pos;
+const apt = state.apartments[no - 1];
+const match = !q || String(apt.no).includes(q) || apt.name.toLowerCase().includes(q) || apt.plate.toLowerCase().includes(q);
+const box = document.createElement('div');
+box.className = 'apt-box ' + (apt.debt > 0 ? 'debt' : 'paid');
+box.style.opacity = match ? '1' : '0.25';
+box.onclick = () => openDrawer(apt.no);
+box.innerHTML =  &lt;div class=&quot;apt-top&quot;&gt;&lt;span&gt;Daire ${apt.no}&lt;/span&gt;&lt;span&gt;${apt.debt &gt; 0 ? &#39;🔴&#39; : &#39;🟢&#39;}&lt;/span&gt;&lt;/div&gt; &lt;div class=&quot;apt-name&quot;&gt;${apt.name}&lt;/div&gt; &lt;div class=&quot;apt-bal&quot; style=&quot;color:${apt.debt &gt; 0 ? &#39;var(--danger)&#39; : &#39;var(--success)&#39;}&quot;&gt; ${apt.debt &gt; 0 ? apt.debt.toLocaleString(&#39;tr-TR&#39;) + &#39; ₺ Borç&#39; : &#39;Borcu Yok&#39;} &lt;/div&gt;;
+row.appendChild(box);
+}
+matrix.appendChild(row);
+}
+​// Apartments Table
+const tbody = document.getElementById('aptTableBody');
+tbody.innerHTML = state.apartments
+.filter(a => !q || String(a.no).includes(q) || a.name.toLowerCase().includes(q) || a.plate.toLowerCase().includes(q))
+.map(a => &lt;tr&gt; &lt;td&gt;&lt;strong&gt;#${a.no}&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;${a.floor}. Kat&lt;/td&gt;&lt;td&gt;${a.status}&lt;/td&gt;&lt;td&gt;${a.name}&lt;/td&gt; &lt;td&gt;${a.phone || &#39;-&#39;}&lt;/td&gt;&lt;td&gt;${a.plate || &#39;-&#39;}&lt;/td&gt; &lt;td&gt;&lt;span class=&quot;badge ${a.debt &gt; 0 ? &#39;badge-err&#39; : &#39;badge-ok&#39;}&quot;&gt;${a.debt.toLocaleString(&#39;tr-TR&#39;)} ₺&lt;/span&gt;&lt;/td&gt; &lt;td&gt;&lt;button class=&quot;btn&quot; onclick=&quot;openDrawer(${a.no})&quot;&gt;Düzenle / Tahsilat&lt;/button&gt;&lt;/td&gt; &lt;/tr&gt;).join('');
+​// Ledger Table
+document.getElementById('ledgerBody').innerHTML = state.transactions.slice().reverse().map(t => &lt;tr&gt; &lt;td&gt;${t.date}&lt;/td&gt; &lt;td&gt;&lt;span class=&quot;badge ${t.type === &#39;income&#39; ? &#39;badge-ok&#39; : &#39;badge-err&#39;}&quot;&gt;${t.type === &#39;income&#39; ? &#39;Gelir&#39; : &#39;Gider&#39;}&lt;/span&gt;&lt;/td&gt; &lt;td&gt;${t.cat}&lt;/td&gt;&lt;td&gt;${t.desc}&lt;/td&gt; &lt;td&gt;&lt;strong&gt;${t.type === &#39;income&#39; ? &#39;+&#39; : &#39;-&#39;}${Number(t.amount).toLocaleString(&#39;tr-TR&#39;)} ₺&lt;/strong&gt;&lt;/td&gt; &lt;/tr&gt;).join('');
+​// Issues Table
+document.getElementById('issueBody').innerHTML = state.issues.slice().reverse().map((iss, idx) => &lt;tr&gt; &lt;td&gt;${iss.date}&lt;/td&gt;&lt;td&gt;&lt;strong&gt;${iss.title}&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;${iss.note}&lt;/td&gt; &lt;td&gt;&lt;span class=&quot;badge ${iss.status === &#39;Açık&#39; ? &#39;badge-warn&#39; : &#39;badge-ok&#39;}&quot;&gt;${iss.status}&lt;/span&gt;&lt;/td&gt; &lt;td&gt;&lt;button class=&quot;btn&quot; onclick=&quot;toggleIssue(${state.issues.length - 1 - idx})&quot;&gt;Durum Değiştir&lt;/button&gt;&lt;/td&gt; &lt;/tr&gt;).join('');
+}
+​function openDrawer(no) {
+activeAptNo = no;
+const apt = state.apartments[no - 1];
+document.getElementById('drwTitle').textContent = Daire ${apt.no} (${apt.floor}. Kat);
+document.getElementById('drwName').value = apt.name;
+document.getElementById('drwStatus').value = apt.status;
+document.getElementById('drwPhone').value = apt.phone;
+document.getElementById('drwPlate').value = apt.plate;
+document.getElementById('drwDebt').value = apt.debt;
+document.getElementById('payAmount').value = apt.debt > 0 ? apt.debt : '';
+document.getElementById('drawerBackdrop').classList.add('open');
+history.pushState({ drawer: no }, '');
+}
+​function closeDrawer(e) {
+if (!e || e.target.id === 'drawerBackdrop') {
+document.getElementById('drawerBackdrop').classList.remove('open');
+}
+}
+​function saveApt() {
+const apt = state.apartments[activeAptNo - 1];
+apt.name = document.getElementById('drwName').value;
+apt.status = document.getElementById('drwStatus').value;
+apt.phone = document.getElementById('drwPhone').value;
+apt.plate = document.getElementById('drwPlate').value;
+apt.debt = Number(document.getElementById('drwDebt').value) || 0;
+saveState();
+closeDrawer();
+}
+​function collectPayment() {
+const amt = Number(document.getElementById('payAmount').value);
+if (!amt || amt <= 0) return alert('Geçerli bir tutar girin.');
+const apt = state.apartments[activeAptNo - 1];
+apt.debt = Math.max(0, Number(apt.debt) - amt);
+state.transactions.push({
+date: new Date().toLocaleDateString('tr-TR'),
+type: 'income', cat: 'Aidat Tahsilatı',
+desc: Daire ${apt.no} (${apt.name}) - ${document.getElementById(&#39;payNote&#39;).value},
+amount: amt
+});
+saveState();
+closeDrawer();
+}
+​function bulkDuesPrompt() {
+const amt = prompt('Tüm 75 daireye yansıtılacak aylık aidat tutarı (₺):', '750');
+if (!amt || isNaN(amt)) return;
+state.apartments.forEach(a => a.debt = Number(a.debt) + Number(amt));
+saveState();
+alert(75 dairenin tamamına ${amt} ₺ aidat borcu yansıtıldı.);
+}
+​function addTransaction() {
+const amount = Number(document.getElementById('txAmount').value);
+if (!amount) return;
+state.transactions.push({
+date: new Date().toLocaleDateString('tr-TR'),
+type: document.getElementById('txType').value,
+cat: document.getElementById('txCat').value,
+desc: document.getElementById('txDesc').value || '-',
+amount
+});
+document.getElementById('txDesc').value = '';
+document.getElementById('txAmount').value = '';
+saveState();
+}
+​function addIssue() {
+const title = document.getElementById('issTitle').value;
+if (!title) return;
+state.issues.push({
+date: new Date().toLocaleDateString('tr-TR'),
+title, note: document.getElementById('issNote').value || '-', status: 'Açık'
+});
+document.getElementById('issTitle').value = '';
+document.getElementById('issNote').value = '';
+saveState();
+}
+​function toggleIssue(idx) {
+state.issues[idx].status = state.issues[idx].status === 'Açık' ? 'Çözüldü' : 'Açık';
+saveState();
+}
+​/* BANK MATCHING ENGINE */
+function loadSampleBank() {
+document.getElementById('bankRawText').value = [
+'10.12.2026 | MEHMET KAYA - DAIRE 4 ARALIK AIDATI | 750.00',
+'10.12.2026 | AYSE DEMIR D:19 AIDAT ODEMESI | 750.00',
+'10.12.2026 | CANER OZTURK NO 42 | 1500.00',
+'10.12.2026 | Daire 71 Sakini FAST Gelen | 750.00',
+'10.12.2026 | BILINMEYEN GONDERICI AIDAT | 750.00'
+].join('\n');
+parseBankText();
+}
+​function handleBankFile(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = ev => { document.getElementById('bankRawText').value = ev.target.result; parseBankText(); };
+reader.readAsText(file, 'UTF-8');
+}
+​function parseBankText() {
+const lines = document.getElementById('bankRawText').value.split(/\r?\n/).filter(l => l.trim());
+parsedBankRows = lines.map(line => {
+const amtMatch = line.match(/(\d{1,3}(?:.\d{3}),\d{2}|\d+[.,]\d{2}|\b\d{3,6}\b)(?!.\d)/);
+let amount = Number(document.getElementById('defaultDues').value);
+if (amtMatch) {
+let rawAmt = amtMatch[1];
+if (rawAmt.includes(',')) rawAmt = rawAmt.replace(/./g, '').replace(',', '.');
+amount = parseFloat(rawAmt) || amount;
+}
+const dateMatch = line.match(/(\d{2}[./-]\d{2}[./-]\d{4})/);
+const date = dateMatch ? dateMatch[1] : new Date().toLocaleDateString('tr-TR');
+​let matchedNo = null, confidence = 'Eşleşmedi';
+const aptRegex = /(?:daire|d|no|kapı)[:.\s-]*(\d{1,2})\b/i;
+const m = line.match(aptRegex);
+if (m && Number(m[1]) >= 1 && Number(m[1]) <= 75) {
+matchedNo = Number(m[1]);
+confidence = 'Yüksek (Daire No)';
+} else {
+const found = state.apartments.find(a => a.name && a.name.length > 4 && !a.name.startsWith('Daire ') && line.toLowerCase().includes(a.name.toLowerCase()));
+if (found) { matchedNo = found.no; confidence = 'Orta (İsim Eşleşti)'; }
+}
+return { date, raw: line, amount, matchedNo, confidence };
+});
+​const body = document.getElementById('bankMatchBody');
+body.innerHTML = parsedBankRows.map((r, idx) => &lt;tr&gt; &lt;td&gt;${r.date}&lt;/td&gt;&lt;td&gt;${r.raw}&lt;/td&gt;&lt;td&gt;&lt;strong&gt;${r.amount} ₺&lt;/strong&gt;&lt;/td&gt; &lt;td&gt; &lt;select onchange=&quot;parsedBankRows[${idx}].matchedNo = Number(this.value)&quot;&gt; &lt;option value=&quot;&quot;&gt;-- Daire Seçin --&lt;/option&gt; ${state.apartments.map(a =&gt; <option value="${a.no}" ${r.matchedNo === a.no ? 'selected' : ''}>Daire {a.no} ({a.name})</option>).join(&#39;&#39;)} &lt;/select&gt; &lt;/td&gt; &lt;td&gt;&lt;span class=&quot;badge ${r.matchedNo ? &#39;badge-ok&#39; : &#39;badge-warn&#39;}&quot;&gt;${r.confidence}&lt;/span&gt;&lt;/td&gt; &lt;/tr&gt;).join('');
+}
+​function applyMatchedBank() {
+let count = 0;
+parsedBankRows.forEach(r => {
+if (r.matchedNo) {
+const apt = state.apartments[r.matchedNo - 1];
+apt.debt = Math.max(0, Number(apt.debt) - r.amount);
+state.transactions.push({
+date: r.date, type: 'income', cat: 'Aidat Tahsilatı',
+desc: Banka Otomatik Eşleşme - Daire ${apt.no}, amount: r.amount
+});
+count++;
+}
+});
+if (count > 0) {
+saveState();
+alert(${count} adet banka ödemesi ilgili dairelere ve kasaya işlendi.);
+} else {
+alert('İşlenecek eşleşmiş kayıt bulunamadı.');
+}
+}
+​function shareWhatsApp() {
+const apt = state.apartments[activeAptNo - 1];
+const msg = Sayın ${apt.name}, Daire ${apt.no} güncel aidat borcunuz ${apt.debt} TL&#39;dir. İyi günler dileriz.;
+window.open(https://wa.me/${apt.phone.replace(/\D/g,&#39;&#39;)}?text=${encodeURIComponent(msg)}, '_blank');
+}
+​function exportBackup() {
+const dataStr = JSON.stringify(state, null, 2);
+const blob = new Blob([dataStr], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url; a.download = site-yonetim-yedek-${new Date().toISOString().slice(0,10)}.json;
+a.click();
+}
+​function copyBackupText() {
+navigator.clipboard.writeText(JSON.stringify(state)).then(() => alert('Yedek verisi panoya kopyalandı.'));
+}
+​function importBackup(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = ev => {
+try {
+state = JSON.parse(ev.target.result);
+saveState();
+alert('Yedek başarıyla geri yüklendi.');
+} catch(err) { alert('Geçersiz yedek dosyası.'); }
+};
+reader.readAsText(file);
+}
+​function exportCSV() {
+const rows = [['Daire No', 'Kat', 'Durum', 'Sakin', 'Telefon', 'Plaka', 'Borc']];
+state.apartments.forEach(a => rows.push([a.no, a.floor, a.status, a.name, a.phone, a.plate, a.debt]));
+const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob); a.download = '75-daire-listesi.csv'; a.click();
+}
+​function resetSystem() {
+if (confirm('Tüm veriler silinip 75 daire sıfırlansın mı?')) {
+safeRemove(STORAGE_KEY);
+location.reload();
+}
+}
+​init();
+</script>
+</body>
+</html>
