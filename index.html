@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Site Yönetim Portalı | Kurumsal Yönetim Paneli</title>
+  <title>Sarı Life | Site Yönetim ERP</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -26,6 +26,8 @@
       --danger-bg: #fef2f2;
       --warning: #f59e0b;
       --warning-bg: #fffbeb;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
       --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -36,7 +38,7 @@
 
     /* Desktop Sidebar */
     .sidebar {
-      width: 260px; background: linear-gradient(180deg, #0b1120 0%, #162038 100%);
+      width: 264px; background: linear-gradient(180deg, #0b1120 0%, #162038 100%);
       color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0;
       z-index: 50; transition: transform .25s ease; padding-top: var(--safe-top);
       border-right: 1px solid rgba(255,255,255,0.06);
@@ -44,11 +46,11 @@
     .brand { padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
     .brand-mark {
       width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
     }
-    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -.2px; color: #fef3c7; }
     .brand span { font-size: 11px; color: #94a3b8; display: block; margin-top: 2px; }
     .nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #64748b; padding: 14px 18px 6px; }
     .nav { padding: 4px 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
@@ -63,23 +65,29 @@
     .dot-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--success); margin-right: 6px; }
 
     /* Main Layout */
-    .main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-width: 0; }
+    .main { flex: 1; margin-left: 264px; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       background: var(--surface); border-bottom: 1px solid var(--border); padding: 11px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 35;
     }
     .menu-toggle { display: none; background: var(--surface-2); border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 16px; cursor: pointer; }
     .page-heading { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; }
-    .search-box { flex: 1; max-width: 360px; position: relative; }
+    .search-box { flex: 1; max-width: 340px; position: relative; }
     .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .search-box input {
       width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border);
       border-radius: 9px; font-size: 13px; background: var(--surface-2); outline: none;
     }
     .search-box input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .year-select {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 13px; font-weight: 700; background: var(--primary-soft); color: var(--primary-dark);
+      cursor: pointer; outline: none;
+    }
+    .year-select:focus { border-color: var(--primary); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Mobile/Tablet Horizontal Quick Tabs (Desktop-like Ribbon) */
+    /* Mobile/Tablet Horizontal Quick Tabs */
     .ribbon-tabs {
       display: none; background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 8px 14px; gap: 6px; overflow-x: auto; white-space: nowrap;
@@ -99,6 +107,7 @@
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success-dark); color: #fff; border-color: var(--success-dark); }
+    .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
     .content { padding: 22px 24px; max-width: 1480px; width: 100%; margin: 0 auto; }
@@ -107,24 +116,23 @@
 
     /* KPI Strip */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
     .kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 16px 18px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
     }
     .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--kpi-accent, var(--primary)); }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
     .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
     .kpi-val { font-size: 24px; font-weight: 800; margin-top: 8px; letter-spacing: -.4px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* Executive 2-Column Analytics Row */
+    /* Executive Analytics */
     .analytics-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 18px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .card-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
     .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Donut & Finance Bars */
     .chart-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
     .donut-box { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
     .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -135,13 +143,12 @@
     .stat-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .stat-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
 
-    /* Recent Activity Mini List */
     .mini-list { display: flex; flex-direction: column; gap: 8px; }
     .mini-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; font-size: 12.5px; }
     .mini-item strong { display: block; color: var(--text); }
     .mini-item span { font-size: 11px; color: var(--muted); }
 
-    /* Architectural Building Matrix */
+    /* Building Matrix */
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
@@ -177,6 +184,12 @@
     .apt-name { font-size: 12px; color: var(--text-2); margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .apt-bal { font-size: 12px; font-weight: 800; }
 
+    /* Expense Summary Pills */
+    .cat-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .cat-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+    .cat-chip span { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+    .cat-chip strong { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 4px; display: block; }
+
     /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -187,6 +200,7 @@
     .badge-ok { background: var(--success-bg); color: var(--success-dark); }
     .badge-err { background: var(--danger-bg); color: var(--danger); }
     .badge-warn { background: var(--warning-bg); color: #b45309; }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
 
     /* Drawer / Modal */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); display: none; justify-content: flex-end; z-index: 60; }
@@ -194,7 +208,7 @@
     .drawer { width: 100%; max-width: 440px; background: #fff; height: 100%; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: -8px 0 28px rgba(0,0,0,0.16); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 20px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 14px; }
+    .modal-box { background: #fff; width: 100%; max-width: 410px; border-radius: 14px; padding: 20px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 14px; }
 
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group label { font-size: 11.5px; font-weight: 700; color: #475569; }
@@ -212,7 +226,7 @@
     .toast.show { opacity: 1; }
 
     @media (max-width: 1100px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .kpi-grid-3 { grid-template-columns: repeat(2, 1fr); }
       .analytics-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 900px) {
@@ -236,8 +250,8 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>
       </div>
       <div>
-        <h1>Site Yönetim ERP</h1>
-        <span>A Blok • 15 Kat • 75 Daire</span>
+        <h1>Sarı Life</h1>
+        <span id="sidebarAptSummary">A Blok • 75 Daire</span>
       </div>
     </div>
     <div class="nav-label">Yönetim Modülleri</div>
@@ -248,7 +262,11 @@
       </button>
       <button data-sec="apartments" onclick="nav('apartments')">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Daire & Sakin Listesi
+        Daire & Sakinler
+      </button>
+      <button data-sec="extrafund" onclick="nav('extrafund')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+        Ek Bütçe / Yıl Sonu
       </button>
       <button data-sec="bank" onclick="nav('bank')">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/></svg>
@@ -256,7 +274,7 @@
       </button>
       <button data-sec="ledger" onclick="nav('ledger')">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        Kasa & Finans Defteri
+        Kasa & Gider Kalemleri
       </button>
       <button data-sec="maintenance" onclick="nav('maintenance')">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
@@ -269,7 +287,7 @@
     </nav>
     <div class="sidebar-footer">
       <div><span class="dot-live"></span>Yerel Veritabanı Aktif</div>
-      <div style="margin-top:4px; opacity:.75;">Masaüstü & Android APK</div>
+      <div style="margin-top:4px; opacity:.75;">Sarı Life Yönetim Sistemi</div>
     </div>
   </aside>
 
@@ -284,14 +302,17 @@
         </div>
       </div>
       <div class="top-actions">
+        <select id="yearSelect" class="year-select" onchange="changeYear(this.value)" title="Yıl Seçimi (2025 - 2100)"></select>
+        <button class="btn" onclick="openAddAptModal()">+ Daire Ekle</button>
         <button class="btn btn-primary" onclick="openBulkModal()">+ Toplu Aidat</button>
-        <button class="btn btn-backup-top" onclick="exportBackup()">⬇ Yedek Al</button>
+        <button class="btn btn-backup-top" onclick="exportBackup()">⬇ Yedek</button>
       </div>
     </header>
 
     <div class="ribbon-tabs" id="ribbonTabs">
       <button class="active" data-sec="dashboard" onclick="nav('dashboard')">Genel Bakış</button>
-      <button data-sec="apartments" onclick="nav('apartments')">Daireler (75)</button>
+      <button data-sec="apartments" onclick="nav('apartments')">Daireler</button>
+      <button data-sec="extrafund" onclick="nav('extrafund')">Ek Bütçe</button>
       <button data-sec="bank" onclick="nav('bank')">Banka</button>
       <button data-sec="ledger" onclick="nav('ledger')">Kasa</button>
       <button data-sec="maintenance" onclick="nav('maintenance')">Arıza</button>
@@ -303,24 +324,24 @@
       <section id="sec-dashboard" class="section active">
         <div class="kpi-grid">
           <div class="kpi" style="--kpi-accent:#2563eb;">
-            <div class="kpi-top"><span class="kpi-label">Net Kasa Bakiyesi</span></div>
+            <div class="kpi-label">Net Kasa Bakiyesi</div>
             <div class="kpi-val" id="kpiCash">0 ₺</div>
-            <div class="kpi-sub">Toplam Gelir - Gider</div>
+            <div class="kpi-sub">Aidat & Normal Kasa</div>
+          </div>
+          <div class="kpi" style="--kpi-accent:#7c3aed;">
+            <div class="kpi-label">Ek Bütçe (Kalan)</div>
+            <div class="kpi-val" style="color:var(--purple)" id="kpiExtraNet">0 ₺</div>
+            <div class="kpi-sub" id="kpiExtraSub">Yıl Sonu / Özel Fon</div>
           </div>
           <div class="kpi" style="--kpi-accent:#ef4444;">
-            <div class="kpi-top"><span class="kpi-label">Toplam Aidat Alacağı</span></div>
+            <div class="kpi-label">Toplam Aidat Alacağı</div>
             <div class="kpi-val" style="color:var(--danger)" id="kpiDebt">0 ₺</div>
             <div class="kpi-sub" id="kpiDebtorCount">0 borçlu daire</div>
           </div>
           <div class="kpi" style="--kpi-accent:#10b981;">
-            <div class="kpi-top"><span class="kpi-label">Tahsilat Başarısı</span></div>
+            <div class="kpi-label">Tahsilat Başarısı</div>
             <div class="kpi-val" style="color:var(--success-dark)" id="kpiRate">%0</div>
-            <div class="kpi-sub" id="kpiPaidCount">75 daireden 0 ödendi</div>
-          </div>
-          <div class="kpi" style="--kpi-accent:#f59e0b;">
-            <div class="kpi-top"><span class="kpi-label">Açık Arıza Kaydı</span></div>
-            <div class="kpi-val" style="color:#d97706" id="kpiIssues">0</div>
-            <div class="kpi-sub">Asansör, hidrofor ve tesisat</div>
+            <div class="kpi-sub" id="kpiPaidCount">0/75 daire ödendi</div>
           </div>
         </div>
 
@@ -375,19 +396,22 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Bina Cephe Matrisi (15 Kat • 75 Daire)</div>
+              <div class="card-title" id="matrixTitle">Bina Cephe Matrisi (75 Daire)</div>
               <div class="card-sub">Detay görmek, sakin düzenlemek veya tahsilat işlemek için daire kartına tıklayın.</div>
             </div>
-            <div class="filter-pills">
-              <button class="pill active" onclick="setMatrixFilter('all', this)">Tümü (75)</button>
-              <button class="pill" onclick="setMatrixFilter('debt', this)">Borçlular</button>
-              <button class="pill" onclick="setMatrixFilter('paid', this)">Ödeyenler</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="filter-pills">
+                <button class="pill active" onclick="setMatrixFilter('all', this)">Tümü</button>
+                <button class="pill" onclick="setMatrixFilter('debt', this)">Borçlular</button>
+                <button class="pill" onclick="setMatrixFilter('paid', this)">Ödeyenler</button>
+              </div>
+              <button class="btn" onclick="openAddAptModal()">+ Ekstra Daire</button>
             </div>
           </div>
           <div class="building-shell">
             <div class="building-roof">
-              <span>A BLOK • MİMARİ CEPHE GÖRÜNÜMÜ</span>
-              <span>15 KAT • HER KATTA 5 DAİRE</span>
+              <span>SARI LIFE • MİMARİ CEPHE GÖRÜNÜMÜ</span>
+              <span id="roofAptInfo">15 KAT • 75 DAİRE</span>
             </div>
             <div class="building-grid" id="buildingMatrix"></div>
           </div>
@@ -399,10 +423,13 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">75 Daire Tam Sakin & Borç Listesi</div>
-              <div class="card-sub">Üstteki arama kutusundan daire no, isim veya plaka ile filtreleyebilirsiniz.</div>
+              <div class="card-title" id="aptListTitle">75 Daire Tam Sakin & Borç Listesi</div>
+              <div class="card-sub">İstediğiniz kadar ekstra daire ekleyebilir veya mevcut daireleri düzenleyebilirsiniz.</div>
             </div>
-            <button class="btn" onclick="exportCSV()">📊 Excel (CSV) İndir</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="openAddAptModal()">+ Ekstra Daire Ekle</button>
+              <button class="btn" onclick="exportCSV()">📊 Excel (CSV) İndir</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -410,6 +437,71 @@
                 <tr><th>Daire</th><th>Kat</th><th>Durum</th><th>Sakin / Ev Sahibi</th><th>Telefon</th><th>Plaka</th><th>Bakiye</th><th>İşlem</th></tr>
               </thead>
               <tbody id="aptTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXTRA FUND / YEAR-END BUDGET -->
+      <section id="sec-extrafund" class="section">
+        <div class="kpi-grid-3">
+          <div class="kpi" style="--kpi-accent:#10b981;">
+            <div class="kpi-label">Toplanan Ek Bütçe</div>
+            <div class="kpi-val" style="color:var(--success-dark)" id="exTotalIn">0 ₺</div>
+            <div class="kpi-sub">Yıl sonu işleri için toplanan</div>
+          </div>
+          <div class="kpi" style="--kpi-accent:#ef4444;">
+            <div class="kpi-label">Ek Bütçeden Harcanan</div>
+            <div class="kpi-val" style="color:var(--danger)" id="exTotalOut">0 ₺</div>
+            <div class="kpi-sub">Masraf edilen toplam tutar</div>
+          </div>
+          <div class="kpi" style="--kpi-accent:#7c3aed;">
+            <div class="kpi-label">Kalan Ek Bütçe</div>
+            <div class="kpi-val" style="color:var(--purple)" id="exNetBal">0 ₺</div>
+            <div class="kpi-sub">Ek hesapta kalan net bakiye</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Ek Bütçe / Yıl Sonu Fonu İşlemi</div>
+              <div class="card-sub">Yıl sonu tadilat, bakım ve özel giderler için ayrı hesap takibi</div>
+            </div>
+            <button class="btn btn-purple" onclick="openBulkExtraModal()">+ Tüm Dairelerden Ek Bütçe Topla</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="form-group">
+              <label>İşlem Türü</label>
+              <select id="exType">
+                <option value="in">Ek Bütçe Tahsilatı (+ Ekle)</option>
+                <option value="out">Ek Bütçeden Harcama (- Düş)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Kategori / Kalem</label>
+              <select id="exCat">
+                <option>Yıl Sonu Toplama</option>
+                <option>Dış Cephe / Boya</option>
+                <option>Asansör / Demirbaş Yenileme</option>
+                <option>Çatı / Yalıtım</option>
+                <option>Bahçe / Çevre Düzenleme</option>
+                <option>Ek Güvenlik / Kamera</option>
+                <option>Diğer Ek Masraf</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Açıklama</label><input type="text" id="exDesc" placeholder="Örn: Daire 12 ek bütçe veya çatı tamiri" /></div>
+            <div class="form-group"><label>Tutar (₺)</label><input type="number" id="exAmount" placeholder="0" /></div>
+          </div>
+          <button class="btn btn-purple" onclick="addExtraTx()">Ek Hesaba Kaydet</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Ek Bütçe Hesap Hareketleri</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tarih</th><th>Tür</th><th>Kalem</th><th>Açıklama</th><th>Tutar</th><th>İşlem</th></tr></thead>
+              <tbody id="extraBody"></tbody>
             </table>
           </div>
         </div>
@@ -463,29 +555,47 @@
       <!-- LEDGER -->
       <section id="sec-ledger" class="section">
         <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sabit & Personel Gider Dağılımı</div>
+              <div class="card-sub">Güvenlik, temizlik, yönetici huzur hakkı ve diğer gider toplamları</div>
+            </div>
+          </div>
+          <div class="cat-summary-grid" id="expenseCatSummary"></div>
+        </div>
+
+        <div class="card">
           <div class="card-header"><div class="card-title">Yeni Kasa Hareketi Ekle</div></div>
           <div class="grid-2" style="margin-bottom:12px;">
             <div class="form-group">
               <label>İşlem Türü</label>
-              <select id="txType"><option value="income">Gelir (+)</option><option value="expense">Gider (-)</option></select>
+              <select id="txType"><option value="expense">Gider (-)</option><option value="income">Gelir (+)</option></select>
             </div>
             <div class="form-group">
               <label>Kategori</label>
               <select id="txCat">
-                <option>Aidat Tahsilatı</option><option>Ortak Elektrik</option><option>Asansör Bakım</option>
-                <option>Hidrofor / Su</option><option>Temizlik & Personel</option><option>Demirbaş / Tadilat</option>
+                <option>Güvenlik Masrafları</option>
+                <option>Temizlik & Eleman Masrafları</option>
+                <option>Yönetici Huzur Hakkı</option>
+                <option>Aidat Tahsilatı</option>
+                <option>Ortak Elektrik</option>
+                <option>Asansör Bakım</option>
+                <option>Hidrofor / Su</option>
+                <option>Demirbaş / Tadilat</option>
+                <option>Diğer Giderler</option>
               </select>
             </div>
-            <div class="form-group"><label>Açıklama</label><input type="text" id="txDesc" placeholder="Örn: Aralık ayı asansör bakımı" /></div>
+            <div class="form-group"><label>Açıklama</label><input type="text" id="txDesc" placeholder="Örn: Aralık ayı güvenlik / temizlik / huzur hakkı" /></div>
             <div class="form-group"><label>Tutar (₺)</label><input type="number" id="txAmount" placeholder="0" /></div>
           </div>
-          <button class="btn btn-primary" onclick="addTransaction()">Kaydet</button>
+          <button class="btn btn-primary" onclick="addTransaction()">Kasaya Kaydet</button>
         </div>
+
         <div class="card">
           <div class="card-title" style="margin-bottom:12px;">Kasa Defteri</div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th></tr></thead>
+              <thead><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th><th>İşlem</th></tr></thead>
               <tbody id="ledgerBody"></tbody>
             </table>
           </div>
@@ -548,7 +658,10 @@
         <div class="form-group"><label>Araç Plakası</label><input type="text" id="drwPlate" placeholder="34 ABC 123" /></div>
         <div class="form-group"><label>Güncel Borç (₺)</label><input type="number" id="drwDebt" /></div>
       </div>
-      <button class="btn btn-primary" onclick="saveApt()">Bilgileri Güncelle</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveApt()">Bilgileri Güncelle</button>
+        <button class="btn btn-danger" onclick="deleteActiveApt()">Daireyi Sil</button>
+      </div>
       <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
       <div class="card-title">Hızlı Tahsilat Al</div>
       <div class="grid-2">
@@ -563,11 +676,11 @@
   </div>
 
   <!-- BULK DUES MODAL -->
-  <div class="modal-backdrop" id="bulkModal" onclick="closeBulkModal(event)">
+  <div class="modal-backdrop" id="bulkModal" onclick="closeModal('bulkModal', event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:16px; font-weight:800;">Toplu Aidat Yansıt (75 Daire)</h3>
-        <button class="btn" onclick="closeBulkModal()">✕</button>
+        <h3 style="font-size:16px; font-weight:800;">Toplu Aidat Yansıt</h3>
+        <button class="btn" onclick="closeModal('bulkModal')">✕</button>
       </div>
       <div class="form-group">
         <label>Aylık Aidat Tutarı (₺)</label>
@@ -577,19 +690,64 @@
     </div>
   </div>
 
+  <!-- ADD EXTRA APARTMENTS MODAL -->
+  <div class="modal-backdrop" id="addAptModal" onclick="closeModal('addAptModal', event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:16px; font-weight:800;">Ekstra Daire Ekle</h3>
+        <button class="btn" onclick="closeModal('addAptModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Eklenecek Daire Adedi</label>
+        <input type="number" id="extraAptCount" value="1" min="1" max="500" />
+      </div>
+      <div class="form-group">
+        <label>Kat Numarası (Boş bırakılırsa otomatik hesaplanır)</label>
+        <input type="number" id="extraAptFloor" placeholder="Örn: 16 veya 0 (Zemin)" />
+      </div>
+      <button class="btn btn-primary" onclick="confirmAddApartments()">Daireleri Ekle</button>
+    </div>
+  </div>
+
+  <!-- BULK EXTRA BUDGET MODAL -->
+  <div class="modal-backdrop" id="bulkExtraModal" onclick="closeModal('bulkExtraModal', event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:16px; font-weight:800;">Yıl Sonu Ek Bütçe Topla</h3>
+        <button class="btn" onclick="closeModal('bulkExtraModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Daire Başı Ek Bütçe Tutarı (₺)</label>
+        <input type="number" id="bulkExtraAmt" value="1000" />
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <input type="text" id="bulkExtraDesc" value="Yıl Sonu Ek Bütçe Toplaması" />
+      </div>
+      <button class="btn btn-purple" onclick="confirmBulkExtra()">Ek Hesaba Toplu Ekle</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const STORAGE_KEY = 'site_yonetim_75_v1';
     const PAGE_TITLES = {
       dashboard: 'Genel Bakış & Bina',
-      apartments: 'Daire & Sakin Listesi',
+      apartments: 'Daire & Sakinler',
+      extrafund: 'Ek Bütçe / Yıl Sonu Fonu',
       bank: 'Banka Eşleştirme',
-      ledger: 'Kasa & Finans Defteri',
+      ledger: 'Kasa & Gider Kalemleri',
       maintenance: 'Arıza & Bakım Takibi',
       backup: 'Yedekleme & Sistem'
     };
-    let state = { apartments: [], transactions: [], issues: [], settings: { siteName: 'Site Yönetimi', iban: 'TR00 0000 0000 0000 0000 0000 00' } };
+    const CURRENT_YEAR = Math.min(2100, Math.max(2025, new Date().getFullYear()));
+    let rootStore = {
+      activeYear: CURRENT_YEAR,
+      years: {},
+      settings: { siteName: 'Sarı Life', iban: 'TR00 0000 0000 0000 0000 0000 00' }
+    };
+    let state = { apartments: [], transactions: [], extraTransactions: [], issues: [] };
     let activeAptNo = null;
     let parsedBankRows = [];
     let matrixFilter = 'all';
@@ -605,27 +763,89 @@
       setTimeout(() => t.classList.remove('show'), 2600);
     }
 
+    function buildDefaultApartments(templateApts) {
+      if (templateApts && templateApts.length > 0) {
+        return templateApts.map(a => ({ ...a, debt: 0 }));
+      }
+      const list = [];
+      for (let i = 1; i <= 75; i++) {
+        list.push({
+          no: i, floor: Math.ceil(i / 5), name: `Daire ${i} Sakini`, status: 'Ev Sahibi',
+          phone: '', plate: '', debt: 0
+        });
+      }
+      return list;
+    }
+
+    function ensureYear(yr) {
+      const yKey = String(yr);
+      if (!rootStore.years[yKey]) {
+        const existingKeys = Object.keys(rootStore.years).sort();
+        const latestKey = existingKeys.length ? existingKeys[existingKeys.length - 1] : null;
+        const templateApts = latestKey ? rootStore.years[latestKey].apartments : null;
+        rootStore.years[yKey] = {
+          apartments: buildDefaultApartments(templateApts),
+          transactions: [],
+          extraTransactions: [],
+          issues: []
+        };
+      }
+      const yObj = rootStore.years[yKey];
+      if (!yObj.transactions) yObj.transactions = [];
+      if (!yObj.extraTransactions) yObj.extraTransactions = [];
+      if (!yObj.issues) yObj.issues = [];
+      if (!yObj.apartments || yObj.apartments.length === 0) {
+        yObj.apartments = buildDefaultApartments(null);
+      }
+      state = yObj;
+    }
+
+    function populateYearSelect() {
+      const sel = document.getElementById('yearSelect');
+      let opts = '';
+      for (let y = 2025; y <= 2100; y++) {
+        opts += `<option value="${y}" ${Number(rootStore.activeYear) === y ? 'selected' : ''}>📅 ${y}</option>`;
+      }
+      sel.innerHTML = opts;
+    }
+
+    function changeYear(yr) {
+      rootStore.activeYear = Number(yr);
+      ensureYear(rootStore.activeYear);
+      saveState();
+      showToast(`${yr} yılı verileri açıldı (önceki yıllar korunuyor)`);
+    }
+
     function init() {
       const saved = safeGet(STORAGE_KEY);
       if (saved) {
-        try { state = JSON.parse(saved); } catch(e) {}
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.years) {
+            rootStore = parsed;
+          } else if (parsed.apartments) {
+            // Migrate single-year v1 data into current year without data loss
+            rootStore.activeYear = CURRENT_YEAR;
+            rootStore.years[String(CURRENT_YEAR)] = {
+              apartments: parsed.apartments || buildDefaultApartments(null),
+              transactions: parsed.transactions || [],
+              extraTransactions: parsed.extraTransactions || [],
+              issues: parsed.issues || []
+            };
+            if (parsed.settings) rootStore.settings = parsed.settings;
+          }
+        } catch(e) {}
       }
-      if (!state.apartments || state.apartments.length !== 75) {
-        state.apartments = [];
-        for (let i = 1; i <= 75; i++) {
-          const floor = Math.ceil(i / 5);
-          state.apartments.push({
-            no: i, floor: floor, name: `Daire ${i} Sakini`, status: 'Ev Sahibi',
-            phone: '', plate: '', debt: 0
-          });
-        }
-        saveState();
-      }
-      renderAll();
+      if (!rootStore.activeYear) rootStore.activeYear = CURRENT_YEAR;
+      if (!rootStore.years) rootStore.years = {};
+      ensureYear(rootStore.activeYear);
+      populateYearSelect();
+      saveState();
     }
 
     function saveState() {
-      safeSet(STORAGE_KEY, JSON.stringify(state));
+      rootStore.years[String(rootStore.activeYear)] = state;
+      safeSet(STORAGE_KEY, JSON.stringify(rootStore));
       renderAll();
     }
 
@@ -635,15 +855,13 @@
       document.querySelectorAll('#desktopNav button, #ribbonTabs button').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-sec') === sec);
       });
-      document.getElementById('pageHeading').textContent = PAGE_TITLES[sec] || 'Site Yönetim';
+      document.getElementById('pageHeading').textContent = PAGE_TITLES[sec] || 'Sarı Life';
       document.getElementById('sidebar').classList.remove('open');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       try { history.pushState({ sec }, ''); } catch(e) {}
     }
 
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
-    }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 
     function setMatrixFilter(f, btn) {
       matrixFilter = f;
@@ -659,21 +877,68 @@
 
     function renderAll() {
       const q = (document.getElementById('globalSearch').value || '').toLowerCase().trim();
+      const totalApts = state.apartments.length;
       let totalDebt = 0, debtors = 0;
       state.apartments.forEach(a => { if (a.debt > 0) { totalDebt += Number(a.debt); debtors++; } });
 
       let income = 0, expense = 0;
-      state.transactions.forEach(t => { if (t.type === 'income') income += Number(t.amount); else expense += Number(t.amount); });
+      const expByCat = {
+        'Güvenlik Masrafları': 0,
+        'Temizlik & Eleman Masrafları': 0,
+        'Yönetici Huzur Hakkı': 0,
+        'Diğer': 0
+      };
+      state.transactions.forEach(t => {
+        const amt = Number(t.amount);
+        if (t.type === 'income') income += amt;
+        else {
+          expense += amt;
+          if (expByCat[t.cat] !== undefined) expByCat[t.cat] += amt;
+          else expByCat['Diğer'] += amt;
+        }
+      });
 
-      const paidCount = 75 - debtors;
-      const rate = Math.round((paidCount / 75) * 100);
+      let exIn = 0, exOut = 0;
+      state.extraTransactions.forEach(x => {
+        if (x.type === 'in') exIn += Number(x.amount);
+        else exOut += Number(x.amount);
+      });
+
+      const paidCount = totalApts - debtors;
+      const rate = totalApts ? Math.round((paidCount / totalApts) * 100) : 0;
+
+      document.getElementById('sidebarAptSummary').textContent = `A Blok • ${totalApts} Daire`;
+      document.getElementById('matrixTitle').textContent = `Bina Cephe Matrisi (${totalApts} Daire)`;
+      document.getElementById('aptListTitle').textContent = `${totalApts} Daire Tam Sakin & Borç Listesi`;
 
       document.getElementById('kpiCash').textContent = (income - expense).toLocaleString('tr-TR') + ' ₺';
+      document.getElementById('kpiExtraNet').textContent = (exIn - exOut).toLocaleString('tr-TR') + ' ₺';
+      document.getElementById('kpiExtraSub').textContent = `Toplanan: ${exIn.toLocaleString('tr-TR')} ₺ • Harcanan: ${exOut.toLocaleString('tr-TR')} ₺`;
       document.getElementById('kpiDebt').textContent = totalDebt.toLocaleString('tr-TR') + ' ₺';
       document.getElementById('kpiDebtorCount').textContent = `${debtors} borçlu daire`;
       document.getElementById('kpiRate').textContent = '%' + rate;
-      document.getElementById('kpiPaidCount').textContent = `75 daireden ${paidCount} ödendi`;
-      document.getElementById('kpiIssues').textContent = state.issues.filter(i => i.status === 'Açık').length;
+      document.getElementById('kpiPaidCount').textContent = `${totalApts} daireden ${paidCount} ödendi`;
+
+      // Extra fund KPIs & table
+      document.getElementById('exTotalIn').textContent = exIn.toLocaleString('tr-TR') + ' ₺';
+      document.getElementById('exTotalOut').textContent = exOut.toLocaleString('tr-TR') + ' ₺';
+      document.getElementById('exNetBal').textContent = (exIn - exOut).toLocaleString('tr-TR') + ' ₺';
+      document.getElementById('extraBody').innerHTML = state.extraTransactions.slice().reverse().map((x, idx) => {
+        const realIdx = state.extraTransactions.length - 1 - idx;
+        return `<tr>
+        <td>${x.date}</td>
+        <td><span class="badge ${x.type === 'in' ? 'badge-ok' : 'badge-err'}">${x.type === 'in' ? 'Toplanan (+)' : 'Harcama (-)'}</span></td>
+        <td><span class="badge badge-purple">${x.cat}</span></td>
+        <td>${x.desc}</td>
+        <td><strong>${x.type === 'in' ? '+' : '-'}${Number(x.amount).toLocaleString('tr-TR')} ₺</strong></td>
+        <td><button class="btn" onclick="deleteExtraTx(${realIdx})">Sil</button></td>
+      </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Henüz ek bütçe hareketi yok.</td></tr>';
+
+      // Expense category summary
+      document.getElementById('expenseCatSummary').innerHTML = Object.entries(expByCat).map(([k, v]) => `
+        <div class="cat-chip"><span>${k}</span><strong>${v.toLocaleString('tr-TR')} ₺</strong></div>
+      `).join('');
 
       // Donut & Bars
       const circ = 2 * Math.PI * 15.5;
@@ -700,20 +965,25 @@
           </div>`).join('')
         : '<div style="color:var(--muted); font-size:12.5px; padding:14px 0; text-align:center;">Henüz kasa hareketi bulunmuyor.</div>';
 
-      // Building Matrix
+      // Dynamic Building Matrix grouped by floor (highest floor down)
+      const floorsMap = {};
+      state.apartments.forEach(a => {
+        const fl = Number(a.floor);
+        if (!floorsMap[fl]) floorsMap[fl] = [];
+        floorsMap[fl].push(a);
+      });
+      const sortedFloors = Object.keys(floorsMap).map(Number).sort((a, b) => b - a);
+      document.getElementById('roofAptInfo').textContent = `${rootStore.activeYear} YILI • ${sortedFloors.length} KAT • ${totalApts} DAİRE`;
+
       const matrix = document.getElementById('buildingMatrix');
       matrix.innerHTML = '';
-      for (let f = 15; f >= 1; f--) {
-        let floorPaid = 0;
-        for (let pos = 1; pos <= 5; pos++) {
-          if (state.apartments[(f - 1) * 5 + pos - 1].debt <= 0) floorPaid++;
-        }
+      sortedFloors.forEach(f => {
+        const list = floorsMap[f];
+        const floorPaid = list.filter(a => a.debt <= 0).length;
         const row = document.createElement('div');
         row.className = 'floor-row';
-        row.innerHTML = `<div class="floor-badge"><b>${f}. KAT</b><small>${floorPaid}/5 Ödendi</small></div>`;
-        for (let pos = 1; pos <= 5; pos++) {
-          const no = (f - 1) * 5 + pos;
-          const apt = state.apartments[no - 1];
+        row.innerHTML = `<div class="floor-badge"><b>${f}. KAT</b><small>${floorPaid}/${list.length} Ödendi</small></div>`;
+        list.forEach(apt => {
           const textMatch = !q || String(apt.no).includes(q) || apt.name.toLowerCase().includes(q) || apt.plate.toLowerCase().includes(q);
           const filterMatch = matrixFilter === 'all' || (matrixFilter === 'debt' && apt.debt > 0) || (matrixFilter === 'paid' && apt.debt <= 0);
           const box = document.createElement('div');
@@ -730,9 +1000,9 @@
               ${apt.debt > 0 ? apt.debt.toLocaleString('tr-TR') + ' ₺' : 'Borcu Yok'}
             </div>`;
           row.appendChild(box);
-        }
+        });
         matrix.appendChild(row);
-      }
+      });
 
       const tbody = document.getElementById('aptTableBody');
       tbody.innerHTML = state.apartments
@@ -744,23 +1014,36 @@
           <td><button class="btn" onclick="openDrawer(${a.no})">Düzenle</button></td>
         </tr>`).join('');
 
-      document.getElementById('ledgerBody').innerHTML = state.transactions.slice().reverse().map(t => `<tr>
+      document.getElementById('ledgerBody').innerHTML = state.transactions.slice().reverse().map((t, idx) => {
+        const realIdx = state.transactions.length - 1 - idx;
+        return `<tr>
         <td>${t.date}</td>
         <td><span class="badge ${t.type === 'income' ? 'badge-ok' : 'badge-err'}">${t.type === 'income' ? 'Gelir' : 'Gider'}</span></td>
         <td>${t.cat}</td><td>${t.desc}</td>
         <td><strong>${t.type === 'income' ? '+' : '-'}${Number(t.amount).toLocaleString('tr-TR')} ₺</strong></td>
-      </tr>`).join('');
+        <td><button class="btn" onclick="deleteTx(${realIdx})">Sil</button></td>
+      </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Henüz kasa hareketi yok.</td></tr>';
 
-      document.getElementById('issueBody').innerHTML = state.issues.slice().reverse().map((iss, idx) => `<tr>
+      document.getElementById('issueBody').innerHTML = state.issues.slice().reverse().map((iss, idx) => {
+        const realIdx = state.issues.length - 1 - idx;
+        return `<tr>
         <td>${iss.date}</td><td><strong>${iss.title}</strong></td><td>${iss.note}</td>
         <td><span class="badge ${iss.status === 'Açık' ? 'badge-warn' : 'badge-ok'}">${iss.status}</span></td>
-        <td><button class="btn" onclick="toggleIssue(${state.issues.length - 1 - idx})">Durum Değiştir</button></td>
-      </tr>`).join('');
+        <td style="display:flex; gap:6px;">
+          <button class="btn" onclick="toggleIssue(${realIdx})">Durum</button>
+          <button class="btn" onclick="deleteIssue(${realIdx})">Sil</button>
+        </td>
+      </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Henüz arıza kaydı yok.</td></tr>';
     }
+
+    function findApt(no) { return state.apartments.find(a => a.no === no); }
 
     function openDrawer(no) {
       activeAptNo = no;
-      const apt = state.apartments[no - 1];
+      const apt = findApt(no);
+      if (!apt) return;
       document.getElementById('drwTitle').textContent = `Daire ${apt.no} • ${apt.floor}. Kat`;
       document.getElementById('drwName').value = apt.name;
       document.getElementById('drwStatus').value = apt.status;
@@ -779,7 +1062,8 @@
     }
 
     function saveApt() {
-      const apt = state.apartments[activeAptNo - 1];
+      const apt = findApt(activeAptNo);
+      if (!apt) return;
       apt.name = document.getElementById('drwName').value;
       apt.status = document.getElementById('drwStatus').value;
       apt.phone = document.getElementById('drwPhone').value;
@@ -793,7 +1077,8 @@
     function collectPayment() {
       const amt = Number(document.getElementById('payAmount').value);
       if (!amt || amt <= 0) return showToast('Geçerli bir tutar girin');
-      const apt = state.apartments[activeAptNo - 1];
+      const apt = findApt(activeAptNo);
+      if (!apt) return;
       apt.debt = Math.max(0, Number(apt.debt) - amt);
       state.transactions.push({
         date: new Date().toLocaleDateString('tr-TR'),
@@ -807,14 +1092,67 @@
     }
 
     function openBulkModal() { document.getElementById('bulkModal').classList.add('open'); }
-    function closeBulkModal(e) { if (!e || e.target.id === 'bulkModal') document.getElementById('bulkModal').classList.remove('open'); }
+    function openAddAptModal() { document.getElementById('addAptModal').classList.add('open'); }
+    function openBulkExtraModal() { document.getElementById('bulkExtraModal').classList.add('open'); }
+    function closeModal(id, e) { if (!e || e.target.id === id) document.getElementById(id).classList.remove('open'); }
+
     function confirmBulkDues() {
       const amt = Number(document.getElementById('bulkAmountInput').value);
       if (!amt || amt <= 0) return showToast('Geçerli tutar girin');
       state.apartments.forEach(a => a.debt = Number(a.debt) + amt);
       saveState();
-      closeBulkModal();
-      showToast(`75 daireye ${amt} ₺ aidat yansıtıldı`);
+      closeModal('bulkModal');
+      showToast(`${state.apartments.length} daireye ${amt} ₺ aidat yansıtıldı`);
+    }
+
+    function confirmAddApartments() {
+      const count = parseInt(document.getElementById('extraAptCount').value, 10);
+      const customFloor = document.getElementById('extraAptFloor').value.trim();
+      if (!count || count < 1) return showToast('Geçerli daire adedi girin');
+      let maxNo = state.apartments.reduce((m, a) => Math.max(m, a.no), 0);
+      for (let i = 0; i < count; i++) {
+        maxNo++;
+        const fl = customFloor !== '' ? Number(customFloor) : Math.ceil(maxNo / 5);
+        state.apartments.push({
+          no: maxNo, floor: fl, name: `Daire ${maxNo} Sakini`, status: 'Ev Sahibi',
+          phone: '', plate: '', debt: 0
+        });
+      }
+      saveState();
+      closeModal('addAptModal');
+      showToast(`${count} ekstra daire eklendi (Toplam: ${state.apartments.length})`);
+    }
+
+    function addExtraTx() {
+      const amt = Number(document.getElementById('exAmount').value);
+      if (!amt || amt <= 0) return showToast('Geçerli bir tutar girin');
+      state.extraTransactions.push({
+        date: new Date().toLocaleDateString('tr-TR'),
+        type: document.getElementById('exType').value,
+        cat: document.getElementById('exCat').value,
+        desc: document.getElementById('exDesc').value || '-',
+        amount: amt
+      });
+      document.getElementById('exDesc').value = '';
+      document.getElementById('exAmount').value = '';
+      saveState();
+      showToast('Ek bütçe hareketi kaydedildi');
+    }
+
+    function confirmBulkExtra() {
+      const perApt = Number(document.getElementById('bulkExtraAmt').value);
+      if (!perApt || perApt <= 0) return showToast('Geçerli tutar girin');
+      const total = perApt * state.apartments.length;
+      state.extraTransactions.push({
+        date: new Date().toLocaleDateString('tr-TR'),
+        type: 'in',
+        cat: 'Yıl Sonu Toplama',
+        desc: `${document.getElementById('bulkExtraDesc').value || 'Ek Bütçe'} (${state.apartments.length} x ${perApt} ₺)`,
+        amount: total
+      });
+      saveState();
+      closeModal('bulkExtraModal');
+      showToast(`Ek hesaba ${total.toLocaleString('tr-TR')} ₺ eklendi`);
     }
 
     function addTransaction() {
@@ -852,6 +1190,36 @@
       showToast('Arıza durumu güncellendi');
     }
 
+    function deleteTx(idx) {
+      if (!confirm('Bu kasa kaydı silinsin mi?')) return;
+      state.transactions.splice(idx, 1);
+      saveState();
+      showToast('Kasa kaydı silindi');
+    }
+
+    function deleteExtraTx(idx) {
+      if (!confirm('Bu ek bütçe kaydı silinsin mi?')) return;
+      state.extraTransactions.splice(idx, 1);
+      saveState();
+      showToast('Ek bütçe kaydı silindi');
+    }
+
+    function deleteIssue(idx) {
+      if (!confirm('Bu arıza kaydı silinsin mi?')) return;
+      state.issues.splice(idx, 1);
+      saveState();
+      showToast('Arıza kaydı silindi');
+    }
+
+    function deleteActiveApt() {
+      if (state.apartments.length <= 1) return showToast('En az 1 daire kalmalıdır');
+      if (!confirm(`Daire ${activeAptNo} listeden silinsin mi?`)) return;
+      state.apartments = state.apartments.filter(a => a.no !== activeAptNo);
+      saveState();
+      closeDrawer();
+      showToast(`Daire ${activeAptNo} silindi`);
+    }
+
     function loadSampleBank() {
       document.getElementById('bankRawText').value = [
         '10.12.2026 | MEHMET KAYA - DAIRE 4 ARALIK AIDATI | 750.00',
@@ -873,6 +1241,7 @@
 
     function parseBankText() {
       const lines = document.getElementById('bankRawText').value.split(/\r?\n/).filter(l => l.trim());
+      const maxApt = state.apartments.reduce((m, a) => Math.max(m, a.no), 75);
       parsedBankRows = lines.map(line => {
         const amtMatch = line.match(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\b\d{3,6}\b)(?!.*\d)/);
         let amount = Number(document.getElementById('defaultDues').value);
@@ -885,9 +1254,9 @@
         const date = dateMatch ? dateMatch[1] : new Date().toLocaleDateString('tr-TR');
 
         let matchedNo = null, confidence = 'Eşleşmedi';
-        const aptRegex = /(?:daire|d|no|kapı)[:.\s-]*(\d{1,2})\b/i;
+        const aptRegex = /(?:daire|d|no|kapı)[:.\s-]*(\d{1,3})\b/i;
         const m = line.match(aptRegex);
-        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 75) {
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= maxApt) {
           matchedNo = Number(m[1]);
           confidence = 'Yüksek (Daire No)';
         } else {
@@ -914,16 +1283,21 @@
       let count = 0;
       parsedBankRows.forEach(r => {
         if (r.matchedNo) {
-          const apt = state.apartments[r.matchedNo - 1];
-          apt.debt = Math.max(0, Number(apt.debt) - r.amount);
-          state.transactions.push({
-            date: r.date, type: 'income', cat: 'Aidat Tahsilatı',
-            desc: `Banka Otomatik Eşleşme - Daire ${apt.no}`, amount: r.amount
-          });
-          count++;
+          const apt = findApt(r.matchedNo);
+          if (apt) {
+            apt.debt = Math.max(0, Number(apt.debt) - r.amount);
+            state.transactions.push({
+              date: r.date, type: 'income', cat: 'Aidat Tahsilatı',
+              desc: `Banka Otomatik Eşleşme - Daire ${apt.no}`, amount: r.amount
+            });
+            count++;
+          }
         }
       });
       if (count > 0) {
+        parsedBankRows = [];
+        document.getElementById('bankRawText').value = '';
+        document.getElementById('bankMatchBody').innerHTML = '<tr><td colspan="5" style="color:var(--muted); text-align:center;">Eşleşen ödemeler kasaya işlendi.</td></tr>';
         saveState();
         showToast(`${count} banka ödemesi kasaya işlendi`);
       } else {
@@ -932,22 +1306,23 @@
     }
 
     function shareWhatsApp() {
-      const apt = state.apartments[activeAptNo - 1];
+      const apt = findApt(activeAptNo);
+      if (!apt) return;
       const msg = `Sayın ${apt.name}, Daire ${apt.no} güncel aidat borcunuz ${apt.debt} TL'dir. İyi günler dileriz.`;
       window.open(`https://wa.me/${apt.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function exportBackup() {
-      const dataStr = JSON.stringify(state, null, 2);
+      const dataStr = JSON.stringify(rootStore, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `site-yonetim-yedek-${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `sari-life-yedek-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
     }
 
     function copyBackupText() {
-      navigator.clipboard.writeText(JSON.stringify(state)).then(() => showToast('Yedek panoya kopyalandı'));
+      navigator.clipboard.writeText(JSON.stringify(rootStore)).then(() => showToast('Yedek panoya kopyalandı'));
     }
 
     function importBackup(e) {
@@ -956,7 +1331,15 @@
       const reader = new FileReader();
       reader.onload = ev => {
         try {
-          state = JSON.parse(ev.target.result);
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.years) {
+            rootStore = parsed;
+            ensureYear(rootStore.activeYear || CURRENT_YEAR);
+            populateYearSelect();
+          } else {
+            state = parsed;
+            if (!state.extraTransactions) state.extraTransactions = [];
+          }
           saveState();
           showToast('Yedek geri yüklendi');
         } catch(err) { showToast('Geçersiz yedek dosyası'); }
@@ -970,11 +1353,11 @@
       const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = '75-daire-listesi.csv'; a.click();
+      a.href = URL.createObjectURL(blob); a.download = 'daire-listesi.csv'; a.click();
     }
 
     function resetSystem() {
-      if (confirm('Tüm veriler silinip 75 daire sıfırlansın mı?')) {
+      if (confirm('Tüm veriler silinip sistem sıfırlansın mı?')) {
         safeRemove(STORAGE_KEY);
         location.reload();
       }
