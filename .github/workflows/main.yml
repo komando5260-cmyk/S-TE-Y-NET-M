@@ -24,33 +24,25 @@ jobs:
 
       - name: Prepare Web & Capacitor Files
         run: |
-          LATEST_ZIP=$(ls -t sari-life*.zip 2>/dev/null | head -n 1)
+          LATEST_ZIP=$(ls -t sar-life*.zip sari-life*.zip 2>/dev/null | head -n 1)
           if [ -n "$LATEST_ZIP" ]; then
             echo "Acilan paket: $LATEST_ZIP"
             unzip -o "$LATEST_ZIP" -d _pkg
             mkdir -p www
             if [ -f _pkg/www/index.html ]; then cp _pkg/www/index.html www/index.html; fi
             if [ -f _pkg/index.html ]; then cp _pkg/index.html index.html; fi
+            if [ -f _pkg/icon.png ]; then cp _pkg/icon.png icon.png; fi
+            if [ -f _pkg/capacitor.config.json ]; then cp _pkg/capacitor.config.json capacitor.config.json; fi
+            if [ -f _pkg/package.json ]; then cp _pkg/package.json package.json; fi
             rm -rf _pkg
           fi
           if [ ! -f www/index.html ]; then
             mkdir -p www
-            if [ -f index.html ]; then
-              cp index.html www/index.html
-            else
-              echo "HATA: index.html bulunamadi!"
-              exit 1
-            fi
+            cp index.html www/index.html
           fi
-          if [ ! -f package.json ]; then
-            npm init -y
-            npm install @capacitor/core@^6.0.0 @capacitor/android@^6.0.0
-            npm install -D @capacitor/cli@^6.0.0
-          else
-            npm install
-          fi
+          npm install
           if [ ! -f capacitor.config.json ]; then
-            npx cap init "Sarı Life" "com.sarilife.siteyonetim" --web-dir www
+            npx cap init "SAR LİFE" "com.sarlife.siteyonetim" --web-dir www
           fi
 
       - name: Add Android, Apply Icon & Build APK
@@ -58,7 +50,7 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 -m pip install --quiet pillow
-          python3 -c "import glob,os,shutil; from PIL import Image; files=[f for f in glob.glob('*') if f.lower().endswith(('.png','.jpg','.jpeg'))]; assert files, 'Ikon bulunamadi'; src=files[0]; print('Ikon:', src); shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True); img=Image.open(src).convert('RGBA'); [os.makedirs(f'android/app/src/main/res/mipmap-{n}', exist_ok=True) or img.resize((s,s),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png','PNG') or shutil.copy(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png', f'android/app/src/main/res/mipmap-{n}/ic_launcher_round.png') for n,s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]"
+          python3 -c "import glob,os,shutil; from PIL import Image; files=['icon.png'] if os.path.exists('icon.png') else [f for f in glob.glob('*') if f.lower().endswith(('.png','.jpg','.jpeg'))]; assert files, 'Ikon bulunamadi'; src=files[0]; print('Ikon:', src); shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True); img=Image.open(src).convert('RGBA'); [os.makedirs(f'android/app/src/main/res/mipmap-{n}', exist_ok=True) or img.resize((s,s),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png','PNG') or shutil.copy(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png', f'android/app/src/main/res/mipmap-{n}/ic_launcher_round.png') for n,s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
