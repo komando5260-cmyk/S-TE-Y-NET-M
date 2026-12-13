@@ -10,21 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
       - name: Prepare Web & Capacitor Files
         run: |
-          LATEST_ZIP=$(ls -t sar-life*.zip sari-life*.zip 2>/dev/null | head -n 1)
+          LATEST_ZIP=$(ls sar-life*.zip sari-life*.zip 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$LATEST_ZIP" ]; then
             echo "Acilan paket: $LATEST_ZIP"
             unzip -o "$LATEST_ZIP" -d _pkg
@@ -44,19 +39,17 @@ jobs:
           if [ ! -f capacitor.config.json ]; then
             npx cap init "SAR LİFE" "com.sarlife.siteyonetim" --web-dir www
           fi
-
       - name: Add Android, Apply Icon & Build APK
         run: |
           npx cap add android
           npx cap sync android
+          python3 -c "p='android/app/src/main/AndroidManifest.xml'; t=open(p).read(); perm='<uses-permission android:name=\"android.permission.READ_CONTACTS\" />'; open(p,'w').write(t.replace('<application', perm+'\n    <application', 1) if perm not in t else t)"
           python3 -m pip install --quiet pillow
           python3 -c "import glob,os,shutil; from PIL import Image; files=['icon.png'] if os.path.exists('icon.png') else [f for f in glob.glob('*') if f.lower().endswith(('.png','.jpg','.jpeg'))]; assert files, 'Ikon bulunamadi'; src=files[0]; print('Ikon:', src); shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True); img=Image.open(src).convert('RGBA'); [os.makedirs(f'android/app/src/main/res/mipmap-{n}', exist_ok=True) or img.resize((s,s),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png','PNG') or shutil.copy(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png', f'android/app/src/main/res/mipmap-{n}/ic_launcher_round.png') for n,s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: SiteYonetim-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
