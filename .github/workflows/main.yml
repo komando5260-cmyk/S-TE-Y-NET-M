@@ -17,6 +17,30 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
+      - name: Configure Gradle Mirror (Avoid 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'GRADLE_EOF' > ~/.gradle/init.d/mirror.gradle
+          def replaceMavenCentral = { repo ->
+            if (repo instanceof MavenArtifactRepository) {
+              def url = repo.url.toString()
+              if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+                repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+              }
+            }
+          }
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories.all(replaceMavenCentral)
+            settings.dependencyResolutionManagement.repositories.all(replaceMavenCentral)
+          }
+          allprojects {
+            buildscript {
+              repositories.all(replaceMavenCentral)
+            }
+            repositories.all(replaceMavenCentral)
+          }
+          GRADLE_EOF
       - name: Prepare Web & Capacitor Files
         run: |
           LATEST_ZIP=$(ls sar-life*.zip sari-life*.zip 2>/dev/null | sort -V | tail -n 1)
@@ -43,12 +67,20 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          python3 -c "p='android/app/src/main/AndroidManifest.xml'; t=open(p).read(); p1='<uses-permission android:name=\"android.permission.READ_CONTACTS\" />'; p2='<uses-permission android:name=\"android.permission.WRITE_CONTACTS\" />'; t=(t.replace('<application', p1+'\n    <application', 1) if p1 not in t else t); t=(t.replace('<application', p2+'\n    <application', 1) if p2 not in t else t); open(p,'w').write(t)"
+          python3 - << 'PY_EOF'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          t = open(p).read()
+          for perm in ['android.permission.READ_CONTACTS', 'android.permission.WRITE_CONTACTS']:
+              tag = f'<uses-permission android:name="{perm}" />'
+              if tag not in t:
+                  t = t.replace('<application', tag + '\n    <application', 1)
+          open(p, 'w').write(t)
+          PY_EOF
           python3 -m pip install --quiet pillow
           python3 -c "import glob,os,shutil; from PIL import Image; files=['icon.png'] if os.path.exists('icon.png') else [f for f in glob.glob('*') if f.lower().endswith(('.png','.jpg','.jpeg'))]; assert files, 'Ikon bulunamadi'; src=files[0]; print('Ikon:', src); shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True); img=Image.open(src).convert('RGBA'); [os.makedirs(f'android/app/src/main/res/mipmap-{n}', exist_ok=True) or img.resize((s,s),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png','PNG') or shutil.copy(f'android/app/src/main/res/mipmap-{n}/ic_launcher.png', f'android/app/src/main/res/mipmap-{n}/ic_launcher_round.png') for n,s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]]"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --max-workers=2
       - uses: actions/upload-artifact@v4
         with:
           name: SiteYonetim-APK
